@@ -1,10 +1,35 @@
-# Acme HR/IT Helpdesk Agent
+<p align="center">
+  <img src="docs/images/banner.jpg" alt="Acme HR/IT Helpdesk Agent Banner" width="100%" />
+</p>
 
-A **\$0, fully free-stack** production-style HR/IT Helpdesk Agent built with **LangGraph**, **FastMCP** (least-privilege Postgres), **Hybrid RAG (`pgvector` + Postgres FTS + RRF)**, **layered security & PII guardrails**, **Voice I/O (Groq Whisper STT + `edge-tts`)**, and **monday.com ticketing** (with automatic local Postgres fallback).
+<h1 align="center">Acme HR/IT Helpdesk Agent</h1>
+
+<p align="center">
+  A <strong>$0, fully free-stack</strong> HR/IT Helpdesk Agent built with <strong>LangGraph</strong>, <strong>FastMCP</strong> (least-privilege Postgres), <strong>Hybrid RAG (<code>pgvector</code> + FTS + RRF)</strong>, <strong>layered security &amp; PII guardrails</strong>, <strong>Voice I/O (Groq Whisper STT + <code>edge-tts</code>)</strong>, and <strong>monday.com ticketing</strong> (with automatic local Postgres fallback).
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Cost-%240%20Free%20Stack-10b981?style=flat-square" alt="$0 Free Stack" />
+  <img src="https://img.shields.io/badge/Orchestration-LangGraph-0ea5e9?style=flat-square" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/Protocol-FastMCP-38bdf8?style=flat-square" alt="FastMCP" />
+  <img src="https://img.shields.io/badge/Vector%20DB-pgvector-336791?style=flat-square" alt="pgvector" />
+  <img src="https://img.shields.io/badge/LLM-Groq%20%2B%20Gemini-f59e0b?style=flat-square" alt="Groq + Gemini" />
+  <img src="https://img.shields.io/badge/PII-Microsoft%20Presidio-8b5cf6?style=flat-square" alt="Microsoft Presidio" />
+  <img src="https://img.shields.io/badge/Voice-Whisper%20%2B%20edge--tts-06b6d4?style=flat-square" alt="Voice" />
+  <img src="https://img.shields.io/badge/UI-React%20%2B%20Vite%20%2B%20Tailwind-61dafb?style=flat-square" alt="React + Vite + Tailwind" />
+  <img src="https://img.shields.io/badge/Deploy-Docker%20Compose-2496ed?style=flat-square" alt="Docker Compose" />
+</p>
 
 ---
 
 ## Architecture
+
+<p align="center">
+  <img src="docs/images/architecture.jpg" alt="System Architecture — Unified Text & Voice LangGraph Pipeline" width="100%" />
+</p>
+
+<details>
+<summary>View editable Mermaid diagram source</summary>
 
 ```mermaid
 flowchart LR
@@ -25,6 +50,8 @@ flowchart LR
     PII --> TXT["Text Response + Citations + Trace"]
     PII --> TTS["edge-tts<br/>(MP3 Spoken Reply)"]
 ```
+
+</details>
 
 ### Standout Engineering Highlights
 - **True MCP Privilege Separation:** The `backend` never queries employee tables directly. All employee/leave/asset/ticket calls cross HTTP to a standalone `FastMCP` container (`mcp-server:8001/mcp`) backed by two dedicated Postgres roles:
@@ -133,6 +160,11 @@ curl -X POST http://localhost:8000/api/voice \
 
 ```text
 HR_agent/
+├── docs/images/                    # README banner & technical architecture visuals
+│   ├── banner.jpg
+│   ├── architecture.jpg
+│   ├── security_layers.jpg
+│   └── voice_pipeline.jpg
 ├── docker-compose.yml              # postgres(pgvector) + mcp-server + backend + frontend
 ├── .env.example                    # Template with free API key links
 ├── db/init/01_init.sql             # Schema, HNSW/GIN indexes, seed data, least-privilege roles
@@ -165,7 +197,33 @@ HR_agent/
 
 ---
 
+## Guarded Voice Pipeline
+
+<p align="center">
+  <img src="docs/images/voice_pipeline.jpg" alt="Guarded Voice Pipeline — Spoken Input Cannot Bypass Security" width="100%" />
+</p>
+
+Every spoken question is transcribed via Groq `whisper-large-v3-turbo` and routed into the **exact same LangGraph pipeline** (`channel="voice"`), so voice queries hit Prompt Guard 2, scope refusal, read-only MCP boundaries, and Presidio PII redaction identically to typed text. Audio replies from `edge-tts` only ever speak already-redacted text.
+
+---
+
+## Live UI Screenshots
+
+<!-- Once running at http://localhost:5173, save screenshots to docs/images/ and uncomment:
+<p align="center">
+  <img src="docs/images/live_demo.png" alt="Live Chat + Guardrail Trace Panel" width="100%" />
+</p>
+-->
+> Tip: Once you run `docker compose up --build`, drop a screenshot of the running UI (`http://localhost:5173`) showing a voice or PII-redaction exchange at `docs/images/live_demo.png` and uncomment the block above.
+
+---
+
 ## Security & Demo Notes
+
+<p align="center">
+  <img src="docs/images/security_layers.jpg" alt="Defense-in-Depth Security & PII Redaction Layers" width="100%" />
+</p>
+
 - **No direct DB access from the agent:** Only `mcp-server` holds `hr_readonly` credentials for operational tables; `backend` only touches `policy_chunks` and `audit_logs`.
 - **No raw PII sent to free-tier LLMs or external boards:** Sensitive employee fields are scrubbed before LLM synthesis *and* before `create_ticket` sends data to monday.com. Presidio runs again on final output before display and TTS synthesis.
 - **Note on free tiers:** Free-tier LLM APIs (Groq/Gemini) may inspect prompts for platform improvement; never feed real employee PII into free-tier endpoints. All seeded data here is synthetic.
