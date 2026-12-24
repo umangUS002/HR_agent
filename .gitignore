@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Vite
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local caches & eval outputs
+.hf_cache/
+*.log
+*.mp3
+*.wav
+*.webm
+.DS_Store
+Thumbs.db

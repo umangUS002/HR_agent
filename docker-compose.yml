@@ -1,0 +1,123 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: hr-agent-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hr_helpdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-hr_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hr_admin_local_dev_pw}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hr_admin} -d ${POSTGRES_DB:-hr_helpdesk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mcp-server:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    container_name: hr-agent-mcp
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-hr_helpdesk}
+      MCP_RO_DB_USER: ${MCP_RO_DB_USER:-hr_readonly}
+      MCP_RO_DB_PASSWORD: ${MCP_RO_DB_PASSWORD:-hr_ro_local_dev_pw}
+      MCP_TICKET_DB_USER: ${MCP_TICKET_DB_USER:-ticket_writer}
+      MCP_TICKET_DB_PASSWORD: ${MCP_TICKET_DB_PASSWORD:-hr_tw_local_dev_pw}
+      MONDAY_API_TOKEN: ${MONDAY_API_TOKEN:-}
+      MONDAY_BOARD_ID: ${MONDAY_BOARD_ID:-}
+      MONDAY_API_VERSION: ${MONDAY_API_VERSION:-2026-10}
+      MONDAY_GROUP_ID: ${MONDAY_GROUP_ID:-}
+      MCP_PORT: 8001
+    ports:
+      - "${MCP_PORT:-8001}:8001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import socket; s=socket.create_connection(('127.0.0.1',8001),2); s.close()",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: hr-agent-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mcp-server:
+        condition: service_healthy
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      GROQ_FALLBACK_MODEL: ${GROQ_FALLBACK_MODEL:-qwen/qwen3.8-27b}
+      GROQ_GUARD_MODEL: ${GROQ_GUARD_MODEL:-meta-llama/llama-prompt-guard-2-22m}
+      GROQ_WHISPER_MODEL: ${GROQ_WHISPER_MODEL:-whisper-large-v3-turbo}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      TTS_PROVIDER: ${TTS_PROVIDER:-edge}
+      EDGE_TTS_VOICE: ${EDGE_TTS_VOICE:-en-US-AriaNeural}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-hr_helpdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-hr_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hr_admin_local_dev_pw}
+      MCP_SERVER_URL: http://mcp-server:8001/mcp
+      POLICIES_DIR: /app/data/policies
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      RAG_TOP_K: ${RAG_TOP_K:-5}
+      RAG_MIN_VECTOR_SCORE: ${RAG_MIN_VECTOR_SCORE:-0.52}
+      PROMPT_GUARD_THRESHOLD: ${PROMPT_GUARD_THRESHOLD:-0.50}
+      MAX_INPUT_CHARS: ${MAX_INPUT_CHARS:-2000}
+      ENABLE_LLM_SCOPE_FALLBACK: ${ENABLE_LLM_SCOPE_FALLBACK:-true}
+      HF_HOME: /root/.cache/huggingface
+    volumes:
+      - ./data/policies:/app/data/policies:ro
+      - hf_cache:/root/.cache/huggingface
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: hr-agent-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+volumes:
+  pgdata:
+  hf_cache:
