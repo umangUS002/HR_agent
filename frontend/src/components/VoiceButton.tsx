@@ -96,7 +96,7 @@ export function VoiceButton({ onRecordingComplete, disabled, onError }: VoiceBut
           ? 'Stop recording & run voice guardrails'
           : 'Ask by speaking (Whisper STT + edge-tts)'
       }
-      className={`voxel-btn flex items-center justify-center gap-1.5 h-11 px-3.5 font-pixel text-[11px] font-bold shrink-0 ${
+      className={`voxel-btn flex items-center justify-center gap-1.5 h-10 sm:h-11 px-2.5 sm:px-3.5 font-pixel text-[11px] font-bold shrink-0 ${
         recording
           ? 'bg-[#d93838] text-[#fffaf0] pixel-pulse'
           : 'bg-[#2ea9c9] text-[#fffaf0]'

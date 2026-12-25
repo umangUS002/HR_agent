@@ -160,19 +160,22 @@ export default function App() {
     null;
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="h-[100dvh] flex flex-col overflow-hidden">
       {/* Oak Timber Top Header */}
-      <header className="voxel-wood-bar px-4 py-2.5 flex items-center gap-3 shrink-0 z-10">
-        <div className="flex items-center gap-3">
+      <header className="voxel-wood-bar sticky top-0 px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 sm:gap-3 shrink-0 z-20">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div className="border-[3px] border-[#2d2219] shadow-[2px_2px_0_0_#2d2219] bg-[#2d2219] shrink-0">
-            <HelpdeskShieldIcon className="w-9 h-9" />
+            <HelpdeskShieldIcon className="w-8 h-8 sm:w-9 sm:h-9" />
           </div>
-          <div>
-            <h1 className="font-pixel text-sm sm:text-base font-bold text-[#ffe27a] leading-none tracking-tight">
+          <div className="min-w-0">
+            <h1 className="font-pixel text-xs sm:text-base font-bold text-[#ffe27a] leading-none tracking-tight truncate">
               ACME HELPDESK
             </h1>
-            <p className="font-mono text-[11px] text-[#f2ead3]/90 mt-1 leading-none">
-              HR/IT Agent • LangGraph • FastMCP • pgvector • Voice
+            <p className="font-mono text-[10px] sm:text-[11px] text-[#f2ead3]/90 mt-1 leading-none truncate">
+              <span className="sm:hidden">HR/IT • LangGraph • MCP • Voice</span>
+              <span className="hidden sm:inline">
+                HR/IT Agent • LangGraph • FastMCP • pgvector • Voice
+              </span>
             </p>
           </div>
         </div>
@@ -221,11 +224,11 @@ export default function App() {
       {/* Main Split Workspace */}
       <main className="flex-1 flex min-h-0 overflow-hidden">
         {/* Left: Chat + Voice Desk */}
-        <section className="flex-1 flex flex-col min-w-0">
-          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
+        <section className="flex-1 flex flex-col min-w-0 min-h-0">
+          <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
             {messages.length === 0 && (
-              <div className="min-h-full flex flex-col items-center justify-center text-center gap-6 py-4">
-                <div className="voxel-card px-6 py-5 max-w-xl bg-[#fffaf0]">
+              <div className="min-h-full flex flex-col items-center justify-start sm:justify-center text-center gap-4 sm:gap-6 py-2 sm:py-4">
+                <div className="voxel-card px-4 sm:px-6 py-4 sm:py-5 max-w-xl w-full bg-[#fffaf0]">
                   <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#d4f5d0] border-2 border-[#2e6e22] font-pixel text-[10px] font-bold text-[#1e4d17] mb-3">
                     <PixelDot color="#4e9f3d" />
                     TEXT + VOICE GUARDRAILS ACTIVE
@@ -281,13 +284,13 @@ export default function App() {
           </div>
 
           {/* Bottom Hotbar Composer */}
-          <div className="border-t-4 border-[#2d2219] bg-[#e6dcc2] px-4 sm:px-6 py-3 shrink-0 shadow-[inset_0_3px_0_0_#f7f1e1]">
+          <div className="border-t-4 border-[#2d2219] bg-[#e6dcc2] px-3 sm:px-6 pt-2.5 sm:pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shrink-0 shadow-[inset_0_3px_0_0_#f7f1e1]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 void handleSendText();
               }}
-              className="flex items-center gap-2.5"
+              className="flex items-center gap-1.5 sm:gap-2.5"
             >
               <VoiceButton
                 onRecordingComplete={(blob) => void handleVoiceBlob(blob)}
@@ -300,8 +303,8 @@ export default function App() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 disabled={loading}
-                placeholder='Ask a policy, "How many leave days does E102 have left?", or open a ticket...'
-                className="flex-1 h-11 bg-[#fffaf0] border-[3px] border-[#2d2219] shadow-[inset_2px_2px_0_0_#d9ceb0] focus:outline-none focus:border-[#2e6e22] px-3.5 text-sm text-[#2d2219] placeholder:text-[#8c7b65] disabled:opacity-60"
+                placeholder='Ask a policy, "E102 leave", or open a ticket...'
+                className="flex-1 min-w-0 h-10 sm:h-11 bg-[#fffaf0] border-[3px] border-[#2d2219] shadow-[inset_2px_2px_0_0_#d9ceb0] focus:outline-none focus:border-[#2e6e22] px-2.5 sm:px-3.5 text-sm text-[#2d2219] placeholder:text-[#8c7b65] disabled:opacity-60"
               />
 
               <button
@@ -312,7 +315,7 @@ export default function App() {
                     ? 'Voice playback ON for text replies'
                     : 'Voice playback OFF for text replies'
                 }
-                className={`voxel-btn h-11 w-11 flex items-center justify-center shrink-0 ${
+                className={`voxel-btn h-10 w-10 sm:h-11 sm:w-11 flex items-center justify-center shrink-0 ${
                   speakTextReplies
                     ? 'bg-[#ffe27a] text-[#4a3000]'
                     : 'bg-[#d9ceb0] text-[#4a3f30]'
@@ -324,13 +327,13 @@ export default function App() {
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="voxel-btn h-11 px-4 bg-[#4e9f3d] text-[#fffaf0] font-pixel text-[11px] font-bold flex items-center gap-1.5 shrink-0"
+                className="voxel-btn h-10 sm:h-11 px-3 sm:px-4 bg-[#4e9f3d] text-[#fffaf0] font-pixel text-[11px] font-bold flex items-center gap-1.5 shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">SEND</span>
               </button>
             </form>
-            <div className="flex items-center justify-between font-mono text-[10px] text-[#594838] mt-2 px-0.5">
+            <div className="hidden sm:flex items-center justify-between font-mono text-[10px] text-[#594838] mt-2 px-0.5">
               <span>Demo IDs: E101–E108 (synthetic PII scrubbed automatically)</span>
               <span className="hidden sm:inline">
                 TTS: edge-tts ({health?.models.tts_voice ?? 'en-US-AriaNeural'})

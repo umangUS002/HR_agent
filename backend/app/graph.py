@@ -434,8 +434,8 @@ async def synthesize_node(state: AgentState) -> dict[str, Any]:
         "4. When presenting employee records that contain redaction placeholders, output each field using the exact literal placeholder verbatim (e.g., [REDACTED_SSN], [REDACTED_PHONE], [REDACTED_EMAIL], "
         "[REDACTED_SALARY], [REDACTED_BANK_ACCOUNT], [REDACTED_ADDRESS], [REDACTED_DOB]) — do not paraphrase them as generic text.\n"
         "5. Keep the employee ID (e.g., E102) when referencing employee records.\n"
-        "6. If the provided excerpts do NOT directly answer the user's question, respond starting with 'ABSTAIN:' "
-        "stating clearly that the information is not in the HR/IT policy docs or records, and offer to create a ticket.\n"
+        "6. If the provided excerpts do NOT directly answer the user's question—or only mention a general category (like 'job-related certifications') without explicitly covering the specific item asked—respond starting with 'ABSTAIN:' "
+        "stating clearly that the policy does not specifically mention it (do NOT assume unrelated activities are covered), and offer to create an HR/IT support ticket.\n"
         "7. Be concise, clear, and helpful (3–6 sentences or short bullet points)."
     )
     user_prompt = f"Context:\n{context_blob}\n\nQuestion: {query}"

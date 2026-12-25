@@ -90,7 +90,7 @@ app = FastAPI(
 )
 
 _origins_raw = get_settings().cors_origins.strip()
-_cors_origins = ["*"] if _origins_raw == "*" else [o.strip() for o in _origins_raw.split(",") if o.strip()]
+_cors_origins = ["*"] if _origins_raw == "*" else [o.strip().rstrip("/") for o in _origins_raw.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
