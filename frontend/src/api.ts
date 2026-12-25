@@ -1,5 +1,8 @@
 import type { AgentResponse, AuditEntry, HealthStatus, StoredTicket } from './types';
 
+// Empty locally (Docker nginx proxies /api/*). Set VITE_API_BASE on Vercel to your Render backend URL.
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
+
 async function parseJsonOrThrow<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let detail = `HTTP ${res.status}`;
@@ -16,7 +19,7 @@ async function parseJsonOrThrow<T>(res: Response): Promise<T> {
 }
 
 export async function fetchHealth(): Promise<HealthStatus> {
-  const res = await fetch('/api/health');
+  const res = await fetch(`${API_BASE}/api/health`);
   return parseJsonOrThrow<HealthStatus>(res);
 }
 
@@ -25,7 +28,7 @@ export async function sendChat(
   sessionId: string,
   includeAudio: boolean
 ): Promise<AgentResponse> {
-  const res = await fetch('/api/chat', {
+  const res = await fetch(`${API_BASE}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -48,7 +51,7 @@ export async function sendVoice(audioBlob: Blob, sessionId: string): Promise<Age
   form.append('audio', audioBlob, `voice_query.${ext}`);
   form.append('session_id', sessionId);
 
-  const res = await fetch('/api/voice', {
+  const res = await fetch(`${API_BASE}/api/voice`, {
     method: 'POST',
     body: form,
   });
@@ -56,13 +59,13 @@ export async function sendVoice(audioBlob: Blob, sessionId: string): Promise<Age
 }
 
 export async function fetchTickets(): Promise<StoredTicket[]> {
-  const res = await fetch('/api/tickets');
+  const res = await fetch(`${API_BASE}/api/tickets`);
   const data = await parseJsonOrThrow<{ tickets: StoredTicket[] }>(res);
   return data.tickets;
 }
 
 export async function fetchAuditLogs(limit = 25): Promise<AuditEntry[]> {
-  const res = await fetch(`/api/audit?limit=${limit}`);
+  const res = await fetch(`${API_BASE}/api/audit?limit=${limit}`);
   const data = await parseJsonOrThrow<{ logs: AuditEntry[] }>(res);
   return data.logs;
 }

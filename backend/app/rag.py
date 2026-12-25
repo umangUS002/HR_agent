@@ -7,14 +7,15 @@ so indexing and retrieval incur $0 API cost and zero rate limits.
 from __future__ import annotations
 
 import logging
+import math
 import re
 import threading
 from pathlib import Path
 from typing import Any
 
+import httpx
 import psycopg
 from psycopg.rows import dict_row
-from sentence_transformers import SentenceTransformer
 
 from app.config import get_settings
 
@@ -22,19 +23,85 @@ logger = logging.getLogger("hr_agent.rag")
 
 _BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 _MODEL_LOCK = threading.Lock()
-_EMBED_MODEL: SentenceTransformer | None = None
+_EMBED_MODEL: Any = None
 
 
-def get_embedder() -> SentenceTransformer:
+def get_embedder() -> Any:
     global _EMBED_MODEL
     if _EMBED_MODEL is not None:
         return _EMBED_MODEL
     with _MODEL_LOCK:
         if _EMBED_MODEL is None:
+            # Lazy import so lite deploys (EMBEDDING_PROVIDER=gemini) don't need torch/sentence-transformers
+            from sentence_transformers import SentenceTransformer
+
             model_name = get_settings().embedding_model
             logger.info("Loading local embedding model: %s", model_name)
             _EMBED_MODEL = SentenceTransformer(model_name)
     return _EMBED_MODEL
+
+
+def _l2_normalize(vec: list[float]) -> list[float]:
+    norm = math.sqrt(sum(x * x for x in vec))
+    if norm == 0.0:
+        return vec
+    return [x / norm for x in vec]
+
+
+def _embed_with_gemini(texts: list[str], task_type: str) -> list[list[float]]:
+    settings = get_settings()
+    if not settings.gemini_api_key or "your_" in settings.gemini_api_key:
+        raise RuntimeError(
+            "GEMINI_API_KEY is required when EMBEDDING_PROVIDER=gemini."
+        )
+
+    model = settings.gemini_embedding_model.strip()
+    dim = settings.gemini_embedding_dim
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:batchEmbedContents?key={settings.gemini_api_key}"
+
+    results: list[list[float]] = []
+    batch_size = 20
+    with httpx.Client(timeout=30.0) as client:
+        for i in range(0, len(texts), batch_size):
+            batch = texts[i : i + batch_size]
+            payload = {
+                "requests": [
+                    {
+                        "model": f"models/{model}",
+                        "content": {"parts": [{"text": t}]},
+                        "taskType": task_type,
+                        "outputDimensionality": dim,
+                    }
+                    for t in batch
+                ]
+            }
+            resp = client.post(url, json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+            for emb in data.get("embeddings", []):
+                results.append(_l2_normalize([float(v) for v in emb.get("values", [])]))
+
+    if len(results) != len(texts):
+        raise RuntimeError(f"Gemini returned {len(results)} embeddings for {len(texts)} inputs.")
+    return results
+
+
+def _embed_documents(texts: list[str]) -> list[list[float]]:
+    if get_settings().embedding_provider.lower() == "gemini":
+        return _embed_with_gemini(texts, task_type="RETRIEVAL_DOCUMENT")
+    vecs = get_embedder().encode(texts, normalize_embeddings=True, show_progress_bar=False)
+    return [v.tolist() for v in vecs]
+
+
+def _embed_query(query: str) -> list[float]:
+    if get_settings().embedding_provider.lower() == "gemini":
+        return _embed_with_gemini([query.strip()], task_type="RETRIEVAL_QUERY")[0]
+    vec = get_embedder().encode(
+        [_BGE_QUERY_PREFIX + query.strip()],
+        normalize_embeddings=True,
+        show_progress_bar=False,
+    )[0]
+    return vec.tolist()
 
 
 def _vec_literal(vec: list[float]) -> str:
@@ -148,12 +215,11 @@ def index_policies(force: bool = False) -> dict[str, Any]:
     if not all_chunks:
         return {"indexed_docs": len(md_files), "indexed_chunks": 0, "skipped": False}
 
-    embedder = get_embedder()
     texts = [
         f"{c['doc_title']} — {c['section_title']}\n{c['content']}"
         for c in all_chunks
     ]
-    embeddings = embedder.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+    embeddings = _embed_documents(texts)
 
     with psycopg.connect(settings.db_dsn) as conn:
         with conn.cursor() as cur:
@@ -179,7 +245,7 @@ def index_policies(force: bool = False) -> dict[str, Any]:
                         chunk["section_title"],
                         chunk["chunk_index"],
                         chunk["content"],
-                        _vec_literal(vec.tolist()),
+                        _vec_literal(vec),
                     ),
                 )
         conn.commit()
@@ -194,13 +260,7 @@ def search_policies(query: str, top_k: int | None = None) -> dict[str, Any]:
     k = top_k or settings.rag_top_k
     candidate_k = max(k * 2, 10)
 
-    embedder = get_embedder()
-    q_vec = embedder.encode(
-        [_BGE_QUERY_PREFIX + query.strip()],
-        normalize_embeddings=True,
-        show_progress_bar=False,
-    )[0]
-    vec_str = _vec_literal(q_vec.tolist())
+    vec_str = _vec_literal(_embed_query(query))
 
     with psycopg.connect(settings.db_dsn, row_factory=dict_row) as conn:
         with conn.cursor() as cur:

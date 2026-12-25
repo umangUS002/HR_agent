@@ -89,9 +89,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_origins_raw = get_settings().cors_origins.strip()
+_cors_origins = ["*"] if _origins_raw == "*" else [o.strip() for o in _origins_raw.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -143,7 +146,12 @@ async def health() -> dict[str, Any]:
             "groq_guard": settings.groq_guard_model,
             "groq_whisper": settings.groq_whisper_model,
             "gemini_fallback": settings.gemini_model,
-            "embeddings": settings.embedding_model,
+            "embeddings": (
+                f"gemini:{settings.gemini_embedding_model} ({settings.gemini_embedding_dim}d)"
+                if settings.embedding_provider.lower() == "gemini"
+                else settings.embedding_model
+            ),
+            "pii_engine": "presidio+regex" if settings.enable_presidio else "regex_lite",
             "tts_voice": settings.edge_tts_voice,
         },
     }

@@ -1,0 +1,65 @@
+# Render Blueprint — Free Tier (zero card)
+# Deploy from: Render Dashboard -> New -> Blueprint -> connect GitHub repo
+# NOTE: Run db/init/02_neon.sql in Neon SQL Editor FIRST, then fill the sync:false secrets.
+
+services:
+  - type: web
+    name: acme-hr-mcp
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: ./mcp_server
+    dockerfilePath: ./mcp_server/Dockerfile
+    envVars:
+      - key: MCP_RO_DATABASE_URL
+        sync: false
+      - key: MCP_TICKET_DATABASE_URL
+        sync: false
+      - key: MONDAY_API_TOKEN
+        sync: false
+      - key: MONDAY_BOARD_ID
+        sync: false
+      - key: MONDAY_API_VERSION
+        value: "2026-10"
+
+  - type: web
+    name: acme-hr-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: .
+    dockerfilePath: ./backend/Dockerfile.render
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: MCP_SERVER_URL
+        sync: false # e.g. https://acme-hr-mcp.onrender.com/mcp
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_FALLBACK_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GROQ_GUARD_MODEL
+        value: meta-llama/llama-prompt-guard-2-22m
+      - key: GROQ_WHISPER_MODEL
+        value: whisper-large-v3-turbo
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: EMBEDDING_PROVIDER
+        value: gemini
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: GEMINI_EMBEDDING_DIM
+        value: "768"
+      - key: ENABLE_PRESIDIO
+        value: "false"
+      - key: RAG_MIN_VECTOR_SCORE
+        value: "0.55"
+      - key: EDGE_TTS_VOICE
+        value: en-US-AriaNeural
+      - key: CORS_ORIGINS
+        sync: false # Set to your Vercel URL (e.g. https://acme-hr-agent.vercel.app) or "*"

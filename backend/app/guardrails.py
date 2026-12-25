@@ -17,10 +17,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from groq import Groq
-from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
-from presidio_analyzer.nlp_engine import NlpEngineProvider
-from presidio_anonymizer import AnonymizerEngine
-from presidio_anonymizer.entities import OperatorConfig
 
 from app.config import get_settings
 from app.llm import generate_text, parse_json_object
@@ -365,6 +361,7 @@ _ALLOWLISTED_CORP_EMAILS = {
 _FALLBACK_REGEX_PII: list[tuple[str, re.Pattern[str]]] = [
     ("US_SSN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
     ("BANK_ACCOUNT", re.compile(r"\bUS\d{2}-\d{4}-\d{4}-\d{4}\b")),
+    ("HOME_ADDRESS", re.compile(r"\b\d{2,5}\s+[A-Z][A-Za-z0-9.\s]{2,28}\s+(?:St|Ave|Dr|Rd|Blvd|Ln|Way|Ct|Terrace|Square)\b[^,\n]*(?:,\s*(?:Apt|Suite|Unit)\s+[A-Za-z0-9-]+)?(?:,\s*[A-Za-z\s]+,\s*[A-Z]{2}\s+\d{5})?")),
     ("EMAIL_ADDRESS", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("PHONE_NUMBER", re.compile(r"(?<!\w)(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s])\d{3}[-.\s]\d{4}(?!\w)")),
     ("CREDIT_CARD", re.compile(r"\b(?:\d[ -]*?){13,16}\b")),
@@ -386,14 +383,14 @@ _PLACEHOLDER_MAP = {
 }
 
 _PRESIDIO_LOCK = threading.Lock()
-_ANALYZER: AnalyzerEngine | None = None
-_ANONYMIZER: AnonymizerEngine | None = None
+_ANALYZER: Any = None
+_ANONYMIZER: Any = None
 _PRESIDIO_FAILED = False
 
 
-def _get_presidio() -> tuple[AnalyzerEngine | None, AnonymizerEngine | None]:
+def _get_presidio() -> tuple[Any, Any]:
     global _ANALYZER, _ANONYMIZER, _PRESIDIO_FAILED
-    if _PRESIDIO_FAILED:
+    if not get_settings().enable_presidio or _PRESIDIO_FAILED:
         return None, None
     if _ANALYZER is not None and _ANONYMIZER is not None:
         return _ANALYZER, _ANONYMIZER
@@ -402,6 +399,11 @@ def _get_presidio() -> tuple[AnalyzerEngine | None, AnonymizerEngine | None]:
         if _ANALYZER is not None and _ANONYMIZER is not None:
             return _ANALYZER, _ANONYMIZER
         try:
+            # Lazy import so ENABLE_PRESIDIO=false lite deploys avoid spacy/presidio RAM overhead
+            from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
+            from presidio_analyzer.nlp_engine import NlpEngineProvider
+            from presidio_anonymizer import AnonymizerEngine
+
             provider = NlpEngineProvider(
                 nlp_configuration={
                     "nlp_engine_name": "spacy",
@@ -500,6 +502,8 @@ def redact_text_pii(text: str, *, preserve_corp_helpdesk: bool = True) -> Redact
         ]
         results = analyzer.analyze(text=working, entities=target_entities, language="en")
         if results:
+            from presidio_anonymizer.entities import OperatorConfig
+
             for r in results:
                 entities_log.append(
                     {

@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     edge_tts_voice: str = "en-US-AriaNeural"
 
     # Postgres admin connection (RAG policy_chunks + audit_logs only; employee reads go via MCP!)
+    # Optional DATABASE_URL overrides host/port/db/user/password (used for Neon SSL URLs).
+    database_url: str = ""
     postgres_host: str = "postgres"
     postgres_port: int = 5432
     postgres_db: str = "hr_helpdesk"
@@ -30,19 +32,28 @@ class Settings(BaseSettings):
     # Standalone FastMCP server URL
     mcp_server_url: str = "http://mcp-server:8001/mcp"
 
-    # RAG settings
+    # RAG settings (local bge-small-en-v1.5 default; set EMBEDDING_PROVIDER=gemini for Render 512MB)
     policies_dir: str = "/app/data/policies"
+    embedding_provider: str = "local"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    gemini_embedding_dim: int = 768
     rag_top_k: int = 5
     rag_min_vector_score: float = 0.52
 
-    # Guardrail thresholds
+    # Guardrail thresholds (set ENABLE_PRESIDIO=false on 512MB lite deploys; regex backstop stays active)
+    enable_presidio: bool = True
     prompt_guard_threshold: float = 0.50
     max_input_chars: int = 2000
     enable_llm_scope_fallback: bool = True
 
+    # CORS (comma-separated origins, or "*" for local dev)
+    cors_origins: str = "*"
+
     @property
     def db_dsn(self) -> str:
+        if self.database_url.strip():
+            return self.database_url.strip()
         return (
             f"host={self.postgres_host} "
             f"port={self.postgres_port} "

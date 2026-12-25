@@ -35,6 +35,9 @@ ALLOWED_PRIORITIES = {"low", "medium", "high", "urgent"}
 
 
 def _ro_dsn() -> str:
+    url = os.getenv("MCP_RO_DATABASE_URL", "").strip()
+    if url:
+        return url
     return (
         f"host={os.getenv('POSTGRES_HOST', 'postgres')} "
         f"port={os.getenv('POSTGRES_PORT', '5432')} "
@@ -45,6 +48,9 @@ def _ro_dsn() -> str:
 
 
 def _ticket_writer_dsn() -> str:
+    url = os.getenv("MCP_TICKET_DATABASE_URL", "").strip()
+    if url:
+        return url
     return (
         f"host={os.getenv('POSTGRES_HOST', 'postgres')} "
         f"port={os.getenv('POSTGRES_PORT', '5432')} "
@@ -495,6 +501,7 @@ async def create_ticket(
 
 
 if __name__ == "__main__":
-    port = int(os.getenv("MCP_PORT", "8001"))
+    # Render injects PORT dynamically; local Docker uses MCP_PORT=8001.
+    port = int(os.getenv("MCP_PORT") or os.getenv("PORT") or "8001")
     logger.info("Starting Acme HR/IT FastMCP server on 0.0.0.0:%s/mcp", port)
     mcp.run(transport="http", host="0.0.0.0", port=port)
