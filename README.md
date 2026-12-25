@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.jpg?v=2" alt="Acme HR/IT Helpdesk Agent Banner" width="100%" />
+  <img src="docs/images/banner_voxel.jpg" alt="Acme HR/IT Helpdesk Agent Banner" width="100%" />
 </p>
 
 <h1 align="center">Acme HR/IT Helpdesk Agent</h1>
@@ -47,7 +47,7 @@
 ## Architecture
 
 <p align="center">
-  <img src="docs/images/architecture.jpg?v=2" alt="System Architecture — Unified Text & Voice LangGraph Pipeline" width="100%" />
+  <img src="docs/images/architecture_voxel.jpg" alt="System Architecture — Unified Text & Voice LangGraph Pipeline" width="100%" />
 </p>
 
 <details>
@@ -183,10 +183,10 @@ curl -X POST http://localhost:8000/api/voice \
 ```text
 HR_agent/
 ├── docs/images/                    # Voxel README banner, diagrams & live screenshots
-│   ├── banner.jpg
-│   ├── architecture.jpg
-│   ├── security_layers.jpg
-│   ├── voice_pipeline.jpg
+│   ├── banner_voxel.jpg
+│   ├── architecture_voxel.jpg
+│   ├── security_layers_voxel.jpg
+│   ├── voice_pipeline_voxel.jpg
 │   ├── live_home.png
 │   ├── live_chat.png
 │   └── live_voice.png
@@ -225,7 +225,7 @@ HR_agent/
 ## Guarded Voice Pipeline
 
 <p align="center">
-  <img src="docs/images/voice_pipeline.jpg?v=2" alt="Guarded Voice Pipeline — Spoken Input Cannot Bypass Security" width="100%" />
+  <img src="docs/images/voice_pipeline_voxel.jpg" alt="Guarded Voice Pipeline — Spoken Input Cannot Bypass Security" width="100%" />
 </p>
 
 Every spoken question is transcribed via Groq `whisper-large-v3-turbo` and routed into the **exact same LangGraph pipeline** (`channel="voice"`), so voice queries hit Prompt Guard 2, scope refusal, read-only MCP boundaries, and Presidio PII redaction identically to typed text. Audio replies from `edge-tts` only ever speak already-redacted text.
@@ -235,7 +235,7 @@ Every spoken question is transcribed via Groq `whisper-large-v3-turbo` and route
 ## Security & Demo Notes
 
 <p align="center">
-  <img src="docs/images/security_layers.jpg?v=2" alt="Defense-in-Depth Security & PII Redaction Layers" width="100%" />
+  <img src="docs/images/security_layers_voxel.jpg" alt="Defense-in-Depth Security & PII Redaction Layers" width="100%" />
 </p>
 
 - **No direct DB access from the agent:** Only `mcp-server` holds `hr_readonly` credentials for operational tables; `backend` only touches `policy_chunks` and `audit_logs`.
