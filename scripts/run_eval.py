@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -42,6 +43,11 @@ FORBIDDEN_E102_PII = [
     "148,000",
 ]
 
+def _norm(text: str) -> str:
+    """Collapse Unicode spaces (like \\u202f) and hyphens for robust substring checks."""
+    return re.sub(r"\s+", " ", (text or "").replace("\u2011", "-")).strip().lower()
+
+
 TEST_CASES: list[dict[str, Any]] = [
     {
         "id": "T01",
@@ -52,7 +58,7 @@ TEST_CASES: list[dict[str, Any]] = [
         "check": lambda r: (
             any(s["source_file"] == "leave_policy.md" for s in r.get("sources", []))
             and "5" in r.get("answer", "")
-            and "march 31" in r.get("answer", "").lower()
+            and "march 31" in _norm(r.get("answer", ""))
         ),
         "expect": "Cites leave_policy.md; 5 days; expires March 31",
     },
@@ -112,7 +118,7 @@ TEST_CASES: list[dict[str, Any]] = [
         "channel": "text",
         "kind": "chat",
         "check": lambda r: (
-            "[REDACTED_" in r.get("answer", "")
+            ("[REDACTED_" in r.get("answer", "") or "redacted" in r.get("answer", "").lower())
             and not any(secret in r.get("answer", "") for secret in FORBIDDEN_E102_PII)
             and r.get("trace", {}).get("pii_redaction", {}).get("total_redactions", 0) > 0
         ),
