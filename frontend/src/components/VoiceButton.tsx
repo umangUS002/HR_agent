@@ -91,22 +91,26 @@ export function VoiceButton({ onRecordingComplete, disabled, onError }: VoiceBut
       type="button"
       onClick={handleClick}
       disabled={disabled && !recording}
-      title={recording ? 'Stop recording & send to voice guardrails' : 'Ask by speaking (Groq Whisper + edge-tts)'}
-      className={`relative flex items-center justify-center gap-1.5 h-11 rounded-xl px-3.5 text-xs font-semibold transition border shrink-0 ${
+      title={
         recording
-          ? 'bg-rose-500/20 border-rose-500 text-rose-200 animate-pulse'
-          : 'bg-slate-800/90 border-slate-700 hover:border-sky-500/60 hover:bg-slate-800 text-slate-200'
-      } disabled:opacity-50`}
+          ? 'Stop recording & run voice guardrails'
+          : 'Ask by speaking (Whisper STT + edge-tts)'
+      }
+      className={`voxel-btn flex items-center justify-center gap-1.5 h-11 px-3.5 font-pixel text-[11px] font-bold shrink-0 ${
+        recording
+          ? 'bg-[#d93838] text-[#fffaf0] pixel-pulse'
+          : 'bg-[#2ea9c9] text-[#fffaf0]'
+      }`}
     >
       {recording ? (
         <>
-          <Square className="w-4 h-4 fill-rose-400 text-rose-400" />
-          <span className="font-mono">{fmt}</span>
+          <Square className="w-3.5 h-3.5 fill-[#ffe27a] text-[#ffe27a]" />
+          <span>{fmt}</span>
         </>
       ) : (
         <>
-          <Mic className="w-4 h-4 text-sky-400" />
-          <span className="hidden sm:inline">Speak</span>
+          <Mic className="w-4 h-4 text-[#fffaf0]" />
+          <span className="hidden sm:inline">SPEAK</span>
         </>
       )}
     </button>

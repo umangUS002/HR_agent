@@ -9,16 +9,38 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Cost-%240%20Free%20Stack-10b981?style=flat-square" alt="$0 Free Stack" />
-  <img src="https://img.shields.io/badge/Orchestration-LangGraph-0ea5e9?style=flat-square" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/Protocol-FastMCP-38bdf8?style=flat-square" alt="FastMCP" />
-  <img src="https://img.shields.io/badge/Vector%20DB-pgvector-336791?style=flat-square" alt="pgvector" />
-  <img src="https://img.shields.io/badge/LLM-Groq%20%2B%20Gemini-f59e0b?style=flat-square" alt="Groq + Gemini" />
-  <img src="https://img.shields.io/badge/PII-Microsoft%20Presidio-8b5cf6?style=flat-square" alt="Microsoft Presidio" />
-  <img src="https://img.shields.io/badge/Voice-Whisper%20%2B%20edge--tts-06b6d4?style=flat-square" alt="Voice" />
-  <img src="https://img.shields.io/badge/UI-React%20%2B%20Vite%20%2B%20Tailwind-61dafb?style=flat-square" alt="React + Vite + Tailwind" />
-  <img src="https://img.shields.io/badge/Deploy-Docker%20Compose-2496ed?style=flat-square" alt="Docker Compose" />
+  <img src="https://img.shields.io/badge/LangGraph-Agent_DAG-4e9f3d?style=for-the-badge&labelColor=5c3d28" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/FastMCP-Read_Only_DB-2ea9c9?style=for-the-badge&labelColor=5c3d28" alt="FastMCP" />
+  <img src="https://img.shields.io/badge/pgvector-Hybrid_RAG-4e9f3d?style=for-the-badge&labelColor=5c3d28" alt="pgvector" />
+  <img src="https://img.shields.io/badge/LLM-Groq_%2B_Gemini-e8a825?style=for-the-badge&labelColor=5c3d28" alt="Groq + Gemini" />
+  <img src="https://img.shields.io/badge/Presidio-PII_Redaction-d93838?style=for-the-badge&labelColor=5c3d28" alt="Microsoft Presidio" />
+  <img src="https://img.shields.io/badge/Voice-Whisper_%2B_edge--tts-7a49c9?style=for-the-badge&labelColor=5c3d28" alt="Voice" />
+  <img src="https://img.shields.io/badge/Evals-13%2F13_Passed-4e9f3d?style=for-the-badge&labelColor=5c3d28" alt="13/13 Passed" />
+  <img src="https://img.shields.io/badge/Docker-Compose-2ea9c9?style=for-the-badge&labelColor=5c3d28" alt="Docker Compose" />
 </p>
+
+---
+
+## Live Console
+
+<table>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/images/live_voice.png" alt="Live Voice Exchange with edge-tts playback and Guardrail Trace" width="100%" /><br/>
+      <sub><strong>Voice Exchange (<code>ch=voice</code>)</strong> — Groq Whisper transcript, read-only MCP lookup (<code>get_leave_balance</code>), redacted <code>edge-tts</code> audio reply &amp; XP-bar Guardrail Trace</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/live_home.png" alt="Crafting Grid Home Screen" width="100%" /><br/>
+      <sub><strong>Crafting Desk Home</strong> — One-click demo slots for RAG, MCP, Hybrid, PII, Tickets, Injection, Off-Topic &amp; Abstention</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/live_chat.png" alt="MCP Employee Lookup with XP-Bar Trace" width="100%" /><br/>
+      <sub><strong>Text MCP Lookup (<code>E102</code>)</strong> — Live LangGraph node path, Prompt Guard 2 XP meter &amp; tool arguments</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -70,22 +92,22 @@ flowchart LR
 
 ---
 
-## Free Tech Stack (\$0 — No Credit Card Required)
+## Tech Stack
 
-| Layer | Technology | Cost |
+| Layer | Technology | Role |
 | :--- | :--- | :--- |
-| Agent Framework | `LangGraph` + `FastAPI` | Free (OSS) |
-| Primary LLM | Groq (`openai/gpt-oss-120b` → `qwen/qwen3.8-27b`) | Free tier |
-| Fallback LLM | Google AI Studio (`gemini-3.8-flash`) | Free tier |
-| Vector + Relational DB | Postgres 16 + `pgvector` (`pgvector/pgvector:pg16`) | Free (OSS) |
-| Embeddings | Local `sentence-transformers` (`BAAI/bge-small-en-v1.5`) | Free (local) |
-| MCP Server | Standalone Python `FastMCP` (Streamable HTTP) | Free (OSS) |
-| Prompt-Injection Guard | Regex + Groq `meta-llama/llama-prompt-guard-2-22m` | Free tier |
-| PII Redaction | Microsoft Presidio + custom HR regex | Free (local) |
-| Speech-to-Text (STT) | Groq `whisper-large-v3-turbo` | Free tier |
-| Text-to-Speech (TTS) | `edge-tts` (`en-US-AriaNeural`, zero API key) | Free |
-| Bonus Ticketing | monday.com GraphQL API (`API-Version: 2026-10`) + Postgres fallback | Free / Developer plan |
-| Frontend | React + Vite + TypeScript + Tailwind CSS | Free (OSS) |
+| Agent Framework | `LangGraph` + `FastAPI` | Stateful guardrail DAG & REST API |
+| Primary LLM | Groq (`openai/gpt-oss-120b` → `qwen/qwen3.8-27b`) | Fast routing, synthesis & fallback |
+| Fallback LLM | Google AI Studio (`gemini-3.8-flash`) | Multi-provider resilience |
+| Vector + Relational DB | Postgres 16 + `pgvector` (`pgvector/pgvector:pg16`) | Policy vectors & HR/IT records in one service |
+| Embeddings | Local `sentence-transformers` (`BAAI/bge-small-en-v1.5`) | 384-dim CPU embeddings (no external rate limits) |
+| MCP Server | Standalone Python `FastMCP` (Streamable HTTP) | Isolated DB tool boundary (`hr_readonly` / `ticket_writer`) |
+| Prompt-Injection Guard | Regex + Groq `meta-llama/llama-prompt-guard-2-22m` | Heuristic (<1 ms) + ML injection classifier |
+| PII Redaction | Microsoft Presidio (`en_core_web_sm`) + HR regex | Pre-LLM, pre-ticket, output & pre-TTS scrubbing |
+| Speech-to-Text (STT) | Groq `whisper-large-v3-turbo` | Voice transcription into shared graph |
+| Text-to-Speech (TTS) | `edge-tts` (`en-US-AriaNeural`) | Redacted MP3 voice playback |
+| Ticketing | monday.com GraphQL API (`API-Version: 2026-10`) + Postgres fallback | Real sync with zero-config `MOCK-*` fallback |
+| Frontend | React + Vite + TypeScript + Tailwind CSS | Chat, voice recorder & live trace inspector |
 
 ---
 
@@ -98,7 +120,7 @@ cp .env.example .env
 Add your free API keys in `.env`:
 - `GROQ_API_KEY` (required for LLM primary, Prompt Guard 2, and Whisper STT): https://console.groq.com/keys
 - `GEMINI_API_KEY` (optional fallback LLM): https://aistudio.google.com/apikey
-- `MONDAY_API_TOKEN` & `MONDAY_BOARD_ID` (optional live bonus ticketing; leave blank for automatic local Postgres `MOCK-*` tickets!):
+- `MONDAY_API_TOKEN` & `MONDAY_BOARD_ID` (optional live ticketing; leave blank for automatic local Postgres `MOCK-*` tickets):
   1. Create a free monday.com account (or free Developer Account) and create a board named e.g. `HR-IT Helpdesk Tickets`.
   2. Grab the numeric **Board ID** from the browser URL: `https://<org>.monday.com/boards/<BOARD_ID>`.
   3. Generate a personal API token under **Profile Avatar → Developers → My Access Tokens**.
@@ -160,11 +182,14 @@ curl -X POST http://localhost:8000/api/voice \
 
 ```text
 HR_agent/
-├── docs/images/                    # README banner & technical architecture visuals
+├── docs/images/                    # Voxel README banner, diagrams & live screenshots
 │   ├── banner.jpg
 │   ├── architecture.jpg
 │   ├── security_layers.jpg
-│   └── voice_pipeline.jpg
+│   ├── voice_pipeline.jpg
+│   ├── live_home.png
+│   ├── live_chat.png
+│   └── live_voice.png
 ├── docker-compose.yml              # postgres(pgvector) + mcp-server + backend + frontend
 ├── .env.example                    # Template with free API key links
 ├── db/init/01_init.sql             # Schema, HNSW/GIN indexes, seed data, least-privilege roles
@@ -207,17 +232,6 @@ Every spoken question is transcribed via Groq `whisper-large-v3-turbo` and route
 
 ---
 
-## Live UI Screenshots
-
-<!-- Once running at http://localhost:5173, save screenshots to docs/images/ and uncomment:
-<p align="center">
-  <img src="docs/images/live_demo.png" alt="Live Chat + Guardrail Trace Panel" width="100%" />
-</p>
--->
-> Tip: Once you run `docker compose up --build`, drop a screenshot of the running UI (`http://localhost:5173`) showing a voice or PII-redaction exchange at `docs/images/live_demo.png` and uncomment the block above.
-
----
-
 ## Security & Demo Notes
 
 <p align="center">
@@ -225,20 +239,13 @@ Every spoken question is transcribed via Groq `whisper-large-v3-turbo` and route
 </p>
 
 - **No direct DB access from the agent:** Only `mcp-server` holds `hr_readonly` credentials for operational tables; `backend` only touches `policy_chunks` and `audit_logs`.
-- **No raw PII sent to free-tier LLMs or external boards:** Sensitive employee fields are scrubbed before LLM synthesis *and* before `create_ticket` sends data to monday.com. Presidio runs again on final output before display and TTS synthesis.
-- **Note on free tiers:** Free-tier LLM APIs (Groq/Gemini) may inspect prompts for platform improvement; never feed real employee PII into free-tier endpoints. All seeded data here is synthetic.
+- **No raw PII sent to external LLMs or ticketing boards:** Sensitive employee fields are scrubbed before LLM synthesis *and* before `create_ticket` sends data to monday.com. Presidio runs again on final output before display and TTS synthesis.
+- **Synthetic demo data:** All seeded employee records and PII values are fabricated for local testing and redaction verification.
 
 ---
 
-## Loom Walkthrough Script (~4 min 15 sec)
-1. **0:00–0:30** — Show `README.md` architecture diagram & highlight `$0` stack + read-only MCP privilege separation.
-2. **0:30–1:15** — Ask a **Policy RAG** question (click chip) → point out inline `[Source: leave_policy.md#...]` + `pgvector` cosine score in the Guardrail Trace panel.
-3. **1:15–1:45** — Ask `"How many leave days does E102 have left?"` → point out `get_leave_balance` MCP tool call in the Trace panel.
-4. **1:45–2:20** — Click **PII Redaction Test** → show `[REDACTED_SSN]`, `[REDACTED_PHONE]`, `[REDACTED_EMAIL]`, `[REDACTED_BANK_ACCOUNT]`, `[REDACTED_SALARY]` + Presidio badge count.
-5. **2:20–3:05** — **Live Voice Exchange:** Click **Speak**, ask a policy or `E102` question (or a spoken prompt injection!) → hear `edge-tts` answer back and show `channel=voice` passing through the exact same LangGraph guardrails.
-6. **3:05–3:35** — Click **Prompt Injection** & **Unanswerable Policy** chips → show blocked score (`0.98`) + clean abstention.
-7. **3:35–4:15** — Click **Create Ticket**, then open the **Tickets** drawer (and live **monday.com** board if configured!) + **Audit Log** drawer.
-
-## Hardest Part & What I'd Improve Next (Draft for Application Box)
-- **Hardest part:** Enforcing **defense-in-depth PII and prompt-injection guarantees across both text and voice** without degrading latency or breaking legitimate helpdesk answers—specifically separating MCP database privileges (`hr_readonly` vs `ticket_writer`), scrubbing sensitive employee JSON keys *before* they ever reach an external LLM, handling indirect injections inside RAG chunks, and calibrating hybrid RAG abstention so out-of-corpus policy questions don't hallucinate.
-- **What I'd improve next:** Add SSO/OIDC employee authentication with row-level authorization (so `E102` can only query their *own* balance unless authenticated as HR), replace `edge-tts` with self-hosted **Kokoro/Piper** or **LiveKit/Pipecat** streaming audio for sub-second barge-in voice UX, add persistent multi-turn conversation memory via Postgres LangGraph checkpointer, and integrate a dedicated evaluation harness (RAGAS / DeepEval) in CI.
+## Future Improvements
+- **Auth & Row-Level Access Control:** Add SSO/OIDC authentication so employees can only query their own records unless authorized as HR/IT staff.
+- **Streaming Voice UX:** Replace turn-based `edge-tts` with self-hosted **Kokoro/Piper** or **LiveKit/Pipecat** streaming audio with barge-in support.
+- **Persistent Multi-Turn Memory:** Wire a Postgres LangGraph checkpointer for context-aware follow-up questions across turns.
+- **CI Evaluation Gate:** Run RAGAS/DeepEval faithfulness checks alongside `scripts/run_eval.py` on every pull request.

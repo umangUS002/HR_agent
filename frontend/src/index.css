@@ -4,28 +4,95 @@
 
 @layer base {
   body {
-    background-color: #090d16;
-    color: #f1f5f9;
+    background-color: #f2ead3;
+    color: #2d2219;
     background-image:
-      radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08), transparent 38%),
-      radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.08), transparent 36%);
+      linear-gradient(to right, rgba(92, 61, 40, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(92, 61, 40, 0.08) 1px, transparent 1px),
+      radial-gradient(rgba(78, 159, 61, 0.09) 1.5px, transparent 1.5px);
+    background-size: 24px 24px, 24px 24px, 48px 48px;
+    background-position: 0 0, 0 0, 12px 12px;
+  }
+
+  * {
+    border-radius: 0px !important;
+  }
+}
+
+@layer components {
+  .voxel-card {
+    background-color: #fffaf0;
+    border: 3px solid #2d2219;
+    box-shadow: 4px 4px 0 0 #2d2219;
+  }
+
+  .voxel-slot {
+    background-color: #e6dcc2;
+    border: 2px solid #2d2219;
+    box-shadow: inset 2px 2px 0 0 #c6b999, inset -2px -2px 0 0 #f7f1e1;
+  }
+
+  .voxel-btn {
+    border: 3px solid #2d2219;
+    box-shadow: 3px 3px 0 0 #2d2219, inset 2px 2px 0 0 rgba(255, 255, 255, 0.35),
+      inset -2px -2px 0 0 rgba(0, 0, 0, 0.2);
+    transition: transform 60ms ease, box-shadow 60ms ease, background-color 120ms ease;
+  }
+
+  .voxel-btn:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+
+  .voxel-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 #2d2219, inset 2px 2px 0 0 rgba(0, 0, 0, 0.18);
+  }
+
+  .voxel-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .voxel-wood-bar {
+    background-color: #5c3d28;
+    background-image:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 50%, transparent 50%),
+      linear-gradient(rgba(0, 0, 0, 0.06) 50%, transparent 50%);
+    background-size: 16px 16px;
+    border-bottom: 4px solid #3a2416;
+    box-shadow: inset 0 3px 0 0 #7c553a, 0 4px 0 0 #2d2219;
+  }
+}
+
+.pixel-pulse {
+  animation: pixel-blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes pixel-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #e6dcc2;
+  border-left: 2px solid #2d2219;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
-  border-radius: 9999px;
+  background: #8f7a5c;
+  border: 2px solid #2d2219;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: #6f5b3f;
 }
